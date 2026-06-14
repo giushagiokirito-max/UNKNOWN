@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>VOID//NET</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@500;700&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#030305;
+  --surface:#0a0a0f;
+  --card:#0f0f16;
+  --border:#2a0a0a;
+  --red:#c0392b;
+  --red2:#e74c3c;
+  --red-glow:rgba(192,57,43,0.25);
+  --muted:#4a2020;
+  --text:#c0a0a0;
+  --bright:#f0d0d0;
+  --mono:'Share Tech Mono',monospace;
+  --head:'Rajdhani',sans-serif;
+}
+html,body{height:100%;overflow:hidden}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:var(--mono);font-size:13px;
+  display:flex;flex-direction:column;
+}
+
+/* scanline overlay */
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:999;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.08) 2px,rgba(0,0,0,0.08) 4px);
+}
+
+/* ── HEADER ── */
+.header{
+  padding:10px 16px;border-bottom:1px solid var(--border);
+  background:var(--surface);flex-shrink:0;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.logo{
+  font-family:var(--head);font-size:1.3rem;font-weight:700;
+  color:var(--red2);letter-spacing:0.15em;
+  text-shadow:0 0 12px var(--red);
+}
+.logo span{color:var(--muted)}
+.header-right{display:flex;align-items:center;gap:8px}
+.status{font-size:0.7rem;color:var(--red);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+.admin-btn{
+  background:transparent;border:1px solid var(--red);
+  color:var(--red);padding:5px 10px;font-family:var(--mono);
+  font-size:0.7rem;cursor:pointer;letter-spacing:0.1em;
+  transition:all 0.2s;
+}
+.admin-btn:hover{background:var(--red);color:#000}
+
+/* ── TABS ── */
+.tabs{
+  display:flex;border-bottom:1px solid var(--border);
+  background:var(--surface);flex-shrink:0;
+}
+.tab{
+  flex:1;padding:10px;text-align:center;cursor:pointer;
+  font-family:var(--mono);font-size:0.72rem;letter-spacing:0.1em;
+  color:var(--muted);border-bottom:2px solid transparent;
+  transition:all 0.2s;
+}
+.tab.active{color:var(--red2);border-bottom-color:var(--red)}
+.tab:hover{color:var(--text)}
+
+/* ── MAIN AREA ── */
+.main{flex:1;overflow:hidden;display:flex;flex-direction:column}
+
+/* ── CHAT ── */
+.chat-section{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.chat-messages{
+  flex:1;overflow-y:auto;padding:14px;
+  display:flex;flex-direction:column;gap:10px;
+}
+.chat-messages::-webkit-scrollbar{width:3px}
+.chat-messages::-webkit-scrollbar-thumb{background:var(--border)}
+.chat-msg{
+  display:flex;flex-direction:column;gap:2px;
+  animation:fadeIn 0.2s ease;
+}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
+.chat-meta{font-size:0.65rem;color:var(--muted)}
+.chat-meta .anon-id{color:var(--red);margin-right:6px}
+.chat-bubble{
+  background:var(--card);border:1px solid var(--border);
+  padding:8px 12px;border-radius:2px;
+  font-size:0.82rem;line-height:1.5;color:var(--bright);
+  border-left:2px solid var(--red);max-width:85%;
+  word-break:break-word;
+}
+.chat-bubble.own{border-left-color:#444;align-self:flex-end}
+.chat-msg.own{align-items:flex-end}
+.chat-input-row{
+  padding:10px 14px;border-top:1px solid var(--border);
+  background:var(--surface);display:flex;gap:8px;flex-shrink:0;
+}
+.chat-input-row input{
+  flex:1;background:#0a0005;border:1px solid var(--border);
+  color:var(--bright);padding:8px 12px;font-family:var(--mono);
+  font-size:0.82rem;outline:none;
+  transition:border-color 0.2s;
+}
+.chat-input-row input:focus{border-color:var(--red)}
+.send-btn{
+  background:var(--red);border:none;color:#fff;
+  padding:8px 14px;cursor:pointer;font-family:var(--mono);
+  font-size:0.78rem;letter-spacing:0.05em;
+  transition:background 0.2s;
+}
+.send-btn:hover{background:var(--red2)}
+
+/* ── CONFESSIONS ── */
+.conf-section{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.conf-section::-webkit-scrollbar{width:3px}
+.conf-section::-webkit-scrollbar-thumb{background:var(--border)}
+.conf-card{
+  background:var(--card);border:1px solid var(--border);
+  border-left:3px solid var(--red);padding:12px;
+  animation:fadeIn 0.2s ease;
+}
+.conf-id{font-size:0.65rem;color:var(--red);margin-bottom:6px}
+.conf-text{font-size:0.82rem;color:var(--bright);line-height:1.5}
+.conf-footer{
+  margin-top:8px;display:flex;justify-content:space-between;
+  font-size:0.65rem;color:var(--muted);
+}
+.conf-input-area{
+  padding:10px 14px;border-top:1px solid var(--border);
+  background:var(--surface);flex-shrink:0;
+}
+.conf-input-area textarea{
+  width:100%;background:#0a0005;border:1px solid var(--border);
+  color:var(--bright);padding:8px 12px;font-family:var(--mono);
+  font-size:0.82rem;resize:none;height:64px;outline:none;
+  transition:border-color 0.2s;
+}
+.conf-input-area textarea:focus{border-color:var(--red)}
+.conf-input-area button{
+  margin-top:6px;width:100%;background:transparent;
+  border:1px solid var(--red);color:var(--red);
+  padding:7px;font-family:var(--mono);font-size:0.75rem;
+  cursor:pointer;letter-spacing:0.1em;transition:all 0.2s;
+}
+.conf-input-area button:hover{background:var(--red);color:#000}
+
+/* ── POLL ── */
+.poll-section{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
+.poll-section::-webkit-scrollbar{width:3px}
+.poll-card{
+  background:var(--card);border:1px solid var(--border);
+  padding:14px;animation:fadeIn 0.2s;
+}
+.poll-q{font-size:0.88rem;color:var(--bright);margin-bottom:12px;border-left:2px solid var(--red);padding-left:8px}
+.poll-option{
+  display:flex;align-items:center;gap:8px;margin-bottom:6px;cursor:pointer;
+}
+.poll-option input{accent-color:var(--red)}
+.poll-option label{cursor:pointer;font-size:0.82rem;flex:1}
+.poll-bar-wrap{
+  height:6px;background:#1a0505;border-radius:0;
+  margin-bottom:10px;overflow:hidden;
+}
+.poll-bar{height:100%;background:var(--red);transition:width 0.5s}
+.poll-pct{font-size:0.65rem;color:var(--muted);text-align:right;margin-top:-8px;margin-bottom:8px}
+.vote-btn{
+  background:transparent;border:1px solid var(--red);color:var(--red);
+  padding:6px 14px;font-family:var(--mono);font-size:0.72rem;
+  cursor:pointer;letter-spacing:0.1em;transition:all 0.2s;
+}
+.vote-btn:hover{background:var(--red);color:#000}
+.vote-btn:disabled{opacity:0.3;cursor:not-allowed}
+
+/* ── MODAL ── */
+.overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,0.85);
+  display:flex;align-items:center;justify-content:center;
+  z-index:200;padding:16px;
+}
+.overlay.hidden{display:none}
+.modal{
+  background:var(--surface);border:1px solid var(--red);
+  padding:22px;width:100%;max-width:380px;
+  max-height:90dvh;overflow-y:auto;
+  box-shadow:0 0 30px var(--red-glow);
+}
+.modal h2{
+  font-family:var(--head);font-size:1.1rem;color:var(--red2);
+  letter-spacing:0.15em;margin-bottom:16px;
+}
+.modal label{display:block;font-size:0.68rem;color:var(--muted);margin-bottom:4px;margin-top:12px;letter-spacing:0.1em}
+.modal input,.modal textarea.mta{
+  width:100%;background:#0a0005;border:1px solid var(--border);
+  color:var(--bright);padding:8px 10px;font-family:var(--mono);
+  font-size:0.82rem;outline:none;transition:border-color 0.2s;
+}
+.modal input:focus,.modal textarea.mta:focus{border-color:var(--red)}
+.modal textarea.mta{resize:vertical;min-height:60px}
+.modal-btns{display:flex;gap:8px;margin-top:16px}
+.mbtn{
+  flex:1;padding:9px;font-family:var(--mono);font-size:0.75rem;
+  letter-spacing:0.08em;cursor:pointer;border:1px solid var(--red);
+  background:transparent;color:var(--red);transition:all 0.2s;
+}
+.mbtn:hover,.mbtn.primary:hover{background:var(--red);color:#000}
+.mbtn.primary{background:var(--red);color:#fff}
+.merr{color:var(--red2);font-size:0.72rem;margin-top:6px;display:none}
+.merr.show{display:block}
+.msec{font-size:0.65rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-top:14px;margin-bottom:4px;border-bottom:1px solid var(--border);padding-bottom:4px}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+.toggle-row span{font-size:0.78rem}
+.sw{position:relative;width:36px;height:20px}
+.sw input{opacity:0;width:0;height:0}
+.sl{position:absolute;inset:0;background:#1a0505;cursor:pointer;transition:background 0.2s}
+.sl::before{content:'';position:absolute;width:14px;height:14px;left:3px;top:3px;background:#555;transition:transform 0.2s}
+input:checked+.sl{background:var(--red)}
+input:checked+.sl::before{transform:translateX(16px);background:#fff}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">VOID<span>//</span>NET</div>
+  <div class="header-right">
+    <span class="status">● LIVE</span>
+    <button class="admin-btn" onclick="openLogin()">[ ADMIN ]</button>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('chat',this)">// ჩატი</div>
+  <div class="tab" onclick="switchTab('conf',this)">// კონფესია</div>
+  <div class="tab" onclick="switchTab('poll',this)">// კენჭისყრა</div>
+</div>
+
+<div class="main">
+
+  <!-- CHAT -->
+  <div id="tab-chat" class="chat-section">
+    <div class="chat-messages" id="chatMessages"></div>
+    <div class="chat-input-row">
+      <input type="text" id="chatInput" placeholder="> შეტყობინება..." maxlength="300"
+        onkeydown="if(event.key==='Enter')sendChat()"/>
+      <button class="send-btn" onclick="sendChat()">SEND</button>
+    </div>
+  </div>
+
+  <!-- CONFESSIONS -->
+  <div id="tab-conf" class="chat-section" style="display:none">
+    <div class="conf-section" id="confList"></div>
+    <div class="conf-input-area">
+      <textarea id="confInput" placeholder="> დაწერე შენი კონფესია..." maxlength="500"></textarea>
+      <button onclick="postConf()">[ ᲒᲐᲛᲝᲥᲕᲔᲧᲜᲔᲑᲐ ]</button>
+    </div>
+  </div>
+
+  <!-- POLL -->
+  <div id="tab-poll" class="chat-section" style="display:none">
+    <div class="poll-section" id="pollList"></div>
+  </div>
+
+</div>
+
+<!-- Login Modal -->
+<div class="overlay hidden" id="loginOverlay">
+  <div class="modal">
+    <h2>[ ADMIN ACCESS ]</h2>
+    <label>PASS_KEY</label>
+    <input type="password" id="loginInput" placeholder="********" onkeydown="if(event.key==='Enter')checkLogin()"/>
+    <div class="merr" id="loginErr">ACCESS DENIED</div>
+    <div class="modal-btns">
+      <button class="mbtn primary" onclick="checkLogin()">LOGIN</button>
+      <button class="mbtn" onclick="closeOverlay('loginOverlay')">ABORT</button>
+    </div>
+  </div>
+</div>
+
+<!-- Admin Panel -->
+<div class="overlay hidden" id="adminOverlay">
+  <div class="modal">
+    <h2>[ ADMIN PANEL ]</h2>
+
+    <div class="msec">საიტი</div>
+    <label>სახელი</label>
+    <input type="text" id="aSiteName" placeholder="VOID//NET"/>
+    <label>ანონიმური ID-ს პრეფიქსი</label>
+    <input type="text" id="aPrefix" placeholder="ANON"/>
+
+    <div class="msec">შეზღუდვები</div>
+    <div class="toggle-row">
+      <span>ჩატი ჩართული</span>
+      <label class="sw"><input type="checkbox" id="tChat" checked/><span class="sl"></span></label>
+    </div>
+    <div class="toggle-row">
+      <span>კონფესიები ჩართული</span>
+      <label class="sw"><input type="checkbox" id="tConf" checked/><span class="sl"></span></label>
+    </div>
+    <div class="toggle-row">
+      <span>კენჭისყრა ჩართული</span>
+      <label class="sw"><input type="checkbox" id="tPoll" checked/><span class="sl"></span></label>
+    </div>
+    <label>აკრძალული სიტყვები (მძიმით)</label>
+    <input type="text" id="aBanned" placeholder="სიტყვა1, სიტყვა2..."/>
+
+    <div class="msec">კენჭისყრის მართვა</div>
+    <label>კითხვა</label>
+    <input type="text" id="aPollQ" placeholder="შენი კითხვა..."/>
+    <label>ვარიანტები (მძიმით)</label>
+    <input type="text" id="aPollOpts" placeholder="კი, არა, შესაძლოა"/>
+
+    <div class="msec">უსაფრთხოება</div>
+    <label>ახალი პაროლი</label>
+    <input type="password" id="aNewPass" placeholder="ახალი პაროლი"/>
+
+    <div class="modal-btns">
+      <button class="mbtn primary" onclick="saveAdmin()">SAVE</button>
+      <button class="mbtn" onclick="clearAll()">CLEAR ALL</button>
+      <button class="mbtn" onclick="closeOverlay('adminOverlay')">EXIT</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let PASS = 'admin123';
+let myId = 'ANON_' + Math.random().toString(36).slice(2,6).toUpperCase();
+let settings = {
+  siteName:'VOID//NET', prefix:'ANON',
+  chat:true, conf:true, poll:true,
+  banned:[]
+};
+let chats = [];
+let confs = [];
+let polls = [
+  {q:'ეს საიტი მოგწონს?', opts:['დიახ','არა','ნახავ'], votes:[0,0,0], voted:false},
+  {q:'ხშირად იყენებ ანონიმურ ჩატებს?', opts:['ყოველდღე','ზოგჯერ','არასდროს'], votes:[0,0,0], voted:false},
+];
+
+// ── TABS ──
+function switchTab(name, el) {
+  ['chat','conf','poll'].forEach(t => {
+    document.getElementById('tab-'+t).style.display = t===name?'flex':'none';
+  });
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  if(name==='poll') renderPolls();
+}
+
+// ── CHAT ──
+function isBanned(txt) {
+  return settings.banned.some(w=>w&&txt.toLowerCase().includes(w.toLowerCase()));
+}
+
+function sendChat() {
+  const inp = document.getElementById('chatInput');
+  const txt = inp.value.trim();
+  if(!txt) return;
+  if(!settings.chat) return alert('ჩატი დაბლოკილია ადმინის მიერ');
+  if(isBanned(txt)) { inp.value=''; return alert('შეტყობინება შეიცავს აკრძალულ სიტყვას'); }
+  const msg = {id:myId, text:txt, time:now()};
+  chats.push(msg);
+  renderChat();
+  inp.value='';
+}
+
+function renderChat() {
+  const box = document.getElementById('chatMessages');
+  box.innerHTML = chats.map(m=>`
+    <div class="chat-msg ${m.id===myId?'own':''}">
+      <div class="chat-meta"><span class="anon-id">${m.id}</span>${m.time}</div>
+      <div class="chat-bubble ${m.id===myId?'own':''}">${esc(m.text)}</div>
+    </div>`).join('');
+  box.scrollTop = box.scrollHeight;
+}
+
+// ── CONFESSIONS ──
+function postConf() {
+  const ta = document.getElementById('confInput');
+  const txt = ta.value.trim();
+  if(!txt) return;
+  if(!settings.conf) return alert('კონფესიები დაბლოკილია');
+  if(isBanned(txt)) { ta.value=''; return alert('შეიცავს აკრძალულ სიტყვას'); }
+  confs.unshift({id:'CONF_'+Math.random().toString(36).slice(2,5).toUpperCase(), text:txt, time:now(), likes:0});
+  renderConfs();
+  ta.value='';
+}
+
+function renderConfs() {
+  const box = document.getElementById('confList');
+  box.innerHTML = confs.map((c,i)=>`
+    <div class="conf-card">
+      <div class="conf-id">${c.id} · ${c.time}</div>
+      <div class="conf-text">${esc(c.text)}</div>
+      <div class="conf-footer">
+        <span onclick="likeConf(${i})" style="cursor:pointer;color:var(--red)">♥ ${c.likes}</span>
+        <span>${c.text.length} სიმბოლო</span>
+      </div>
+    </div>`).join('') || '<div style="color:var(--muted);padding:20px;text-align:center">// კონფესიები არ არის</div>';
+}
+
+function likeConf(i){ confs[i].likes++; renderConfs(); }
+
+// ── POLLS ──
+function renderPolls() {
+  const box = document.getElementById('pollList');
+  if(!settings.poll){box.innerHTML='<div style="color:var(--muted);padding:20px;text-align:center">// კენჭისყრა დაბლოკილია</div>';return;}
+  box.innerHTML = polls.map((p,pi)=>{
+    const total = p.votes.reduce((a,b)=>a+b,0)||1;
+    const opts = p.opts.map((o,oi)=>{
+      const pct = Math.round(p.votes[oi]/total*100);
+      return `
+        <div class="poll-option">
+          <input type="radio" name="poll${pi}" id="p${pi}o${oi}" ${p.voted?'disabled':''} onchange="vote(${pi},${oi})"/>
+          <label for="p${pi}o${oi}">${esc(o)}</label>
+        </div>
+        <div class="poll-bar-wrap"><div class="poll-bar" style="width:${p.voted?pct:0}%"></div></div>
+        <div class="poll-pct">${p.voted?pct+'%':''}</div>`;
+    }).join('');
+    return `<div class="poll-card">
+      <div class="poll-q">${esc(p.q)}</div>
+      ${opts}
+      <div style="font-size:0.65rem;color:var(--muted);margin-top:4px">სულ: ${p.votes.reduce((a,b)=>a+b,0)} ხმა</div>
+    </div>`;
+  }).join('');
+}
+
+function vote(pi,oi){ if(polls[pi].voted)return; polls[pi].votes[oi]++; polls[pi].voted=true; renderPolls(); }
+
+// ── ADMIN ──
+function openLogin(){ 
+  document.getElementById('loginInput').value='';
+  document.getElementById('loginErr').classList.remove('show');
+  document.getElementById('loginOverlay').classList.remove('hidden');
+}
+function checkLogin(){
+  if(document.getElementById('loginInput').value===PASS){
+    closeOverlay('loginOverlay'); openAdmin();
+  } else {
+    document.getElementById('loginErr').classList.add('show');
+  }
+}
+function openAdmin(){
+  document.getElementById('aSiteName').value=settings.siteName;
+  document.getElementById('aPrefix').value=settings.prefix;
+  document.getElementById('tChat').checked=settings.chat;
+  document.getElementById('tConf').checked=settings.conf;
+  document.getElementById('tPoll').checked=settings.poll;
+  document.getElementById('aBanned').value=settings.banned.join(', ');
+  document.getElementById('aPollQ').value='';
+  document.getElementById('aPollOpts').value='';
+  document.getElementById('aNewPass').value='';
+  document.getElementById('adminOverlay').classList.remove('hidden');
+}
+function saveAdmin(){
+  settings.siteName = document.getElementById('aSiteName').value || 'VOID//NET';
+  settings.prefix   = document.getElementById('aPrefix').value || 'ANON';
+  settings.chat     = document.getElementById('tChat').checked;
+  settings.conf     = document.getElementById('tConf').checked;
+  settings.poll     = document.getElementById('tPoll').checked;
+  settings.banned   = document.getElementById('aBanned').value.split(',').map(s=>s.trim()).filter(Boolean);
+  const pq = document.getElementById('aPollQ').value.trim();
+  const po = document.getElementById('aPollOpts').value.trim();
+  if(pq && po){
+    const opts = po.split(',').map(s=>s.trim()).filter(Boolean);
+    if(opts.length>=2) polls.push({q:pq,opts,votes:opts.map(()=>0),voted:false});
+  }
+  const np = document.getElementById('aNewPass').value;
+  if(np) PASS=np;
+  document.querySelector('.logo').innerHTML = settings.siteName.replace('//',`<span>//</span>`);
+  closeOverlay('adminOverlay');
+  renderConfs(); renderPolls();
+}
+function clearAll(){
+  if(!confirm('ყველაფერი წაიშლება?')) return;
+  chats=[]; confs=[]; polls=[];
+  renderChat(); renderConfs(); renderPolls();
+  closeOverlay('adminOverlay');
+}
+function closeOverlay(id){ document.getElementById(id).classList.add('hidden'); }
+document.querySelectorAll('.overlay').forEach(o=>{
+  o.addEventListener('click',e=>{if(e.target===o)o.classList.add('hidden');});
+});
+
+// ── UTILS ──
+function now(){ return new Date().toLocaleTimeString('ka-GE',{hour:'2-digit',minute:'2-digit'}); }
+function esc(t){ const d=document.createElement('div');d.textContent=t;return d.innerHTML; }
+
+// init
+renderChat(); renderConfs();
+
+// fake live users in chat
+const fakeMsgs = [
+  ['GHOST_7F2A','ვინ ხართ აქ?'],
+  ['SHD_NULL','სიჩუმე = სიკვდილი'],
+  ['VOID_X9','ეს ადგილი საიდუმლოა'],
+];
+fakeMsgs.forEach((m,i)=>{
+  setTimeout(()=>{
+    chats.push({id:m[0],text:m[1],time:now()});
+    renderChat();
+  }, (i+1)*1500);
+});
+</script>
+</body>
+</html>
